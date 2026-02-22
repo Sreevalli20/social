@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Social Saver Bot</title>
+<style>
+body{
+ font-family:Arial;
+ background:#f0f4ff;
+ text-align:center;
+}
+input{
+ padding:10px;
+ width:300px;
+}
+button{
+ padding:10px 20px;
+ margin-left:10px;
+}
+.card{
+ background:white;
+ width:60%;
+ margin:15px auto;
+ padding:15px;
+ border-radius:12px;
+ box-shadow:0 2px 10px rgba(0,0,0,0.1);
+}
+</style>
+</head>
+<body>
+
+<h1>Social Saver Dashboard</h1>
+
+<input id="link" placeholder="Paste any link">
+<button onclick="saveLink()">Save</button>
+
+<br><br>
+
+<input id="search" placeholder="Search..." onkeyup="loadLinks()">
+
+<div id="list"></div>
+
+<script>
+
+async function saveLink(){
+ const link=document.getElementById("link").value;
+
+ if(!link){
+  alert("Enter link first");
+  return;
+ }
+
+ await fetch("http://localhost:5000/save",{
+  method:"POST",
+  headers:{"Content-Type":"application/json"},
+  body:JSON.stringify({link})
+ });
+
+ document.getElementById("link").value="";
+ loadLinks();
+}
+
+async function loadLinks(){
+ const res = await fetch("http://localhost:5000/links");
+ let data = await res.json();
+
+ const search=document.getElementById("search").value.toLowerCase();
+
+ data=data.filter(item =>
+  item.url.toLowerCase().includes(search) ||
+  item.category.toLowerCase().includes(search)
+ );
+
+ document.getElementById("list").innerHTML =
+ data.map(d=>`
+  <div class="card">
+   <h3>${d.category}</h3>
+   <p>${d.summary}</p>
+   <a href="${d.url}" target="_blank">${d.url}</a>
+   <br><small>${d.date}</small>
+  </div>
+ `).join("");
+}
+
+loadLinks();
+</script>
+
+</body>
+</html>
